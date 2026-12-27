@@ -1,0 +1,16 @@
+{
+  "updated_at": "2026-12-27T08:00:00Z",
+  "branches": {
+    "rami_levy_ramla": [
+      { "name": "עגבניות שרי תמר", "category": "פירות וירקות", "price": 14.9, "is_estimated": true, "is_weighable": true, "barcode": "729000000001" },
+      { "name": "מלפפון ירוק", "category": "פירות וירקות", "price": 6.9, "is_estimated": true, "is_weighable": true, "barcode": "729000000002" },
+      { "name": "חלב תנובה 3% קרטון 1 ליטר", "category": "גבינות ומוצרי חלב", "price": 7.11, "is_estimated": false, "is_weighable": false, "barcode": "7290000042440" },
+      { "name": "קוטג׳ תנובה 5% 250 גרם", "category": "גבינות ומוצרי חלב", "price": 6.4, "is_estimated": false, "is_weighable": false, "barcode": "7290000043010" },
+      { "name": "לחם אחיד פרוס אנג׳ל", "category": "מאפים ולחמים", "price": 8.5, "is_estimated": false, "is_weighable": false, "barcode": "7290000012016" }
+    ],
+    "rami_levy_lod": [],
+    "yohananof_ramla": [],
+    "universe_ramlod": [],
+    "carrefour_ramla": []
+  }
+}

@@ -1,0 +1,304 @@
+
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#E0F2FE">
+  <title>ArbovShop - רשימת קניות משותפת</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+
+  <div id="update-banner" class="banner banner-update hidden">
+    <span>קיימת גרסה חדשה של ArbovShop</span>
+    <button id="btn-apply-update" class="btn-small-light">עדכן עכשיו</button>
+  </div>
+
+  <div id="offline-banner" class="banner banner-offline hidden">
+    <span>אין קליטה — השינויים נשמרים ויסתנכרנו כשהרשת תחזור</span>
+  </div>
+
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-logo-lg">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="21" r="4" fill="#7E22CE"></circle>
+          <path d="M18 33c0-3.3 2.7-6 6-6s6 2.7 6 6v3H18v-3z" fill="#A855F7"></path>
+          <circle cx="40" cy="21" r="4" fill="#BE185D"></circle>
+          <path d="M34 33c0-3.3 2.7-6 6-6s6 2.7 6 6v3H34v-3z" fill="#EC4899"></path>
+          <circle cx="32" cy="25" r="3" fill="#15803D"></circle>
+          <path d="M27.5 34c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5v2h-9v-2z" fill="#22C55E"></path>
+          <path d="M9 17h6l4.5 22h28l4.5-15H17" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M19.5 39h28l3.2-10.5H17.5L19.5 39z" fill="#BAE6FD" fill-opacity="0.7"></path>
+          <circle cx="24" cy="46" r="3.5" fill="#0284C7"></circle>
+          <circle cx="43" cy="46" r="3.5" fill="#0284C7"></circle>
+        </svg>
+      </div>
+      <h1 class="auth-title">ArbovShop</h1>
+      <p class="auth-subtitle">רשימת הקניות המשותפת שלנו</p>
+
+      <form id="login-form" class="auth-form">
+        <div class="input-group">
+          <label for="auth-email">אימייל</label>
+          <input type="email" id="auth-email" required="" autocomplete="email" placeholder="name@example.com">
+        </div>
+        <div class="input-group">
+          <label for="auth-password">סיסמה</label>
+          <input type="password" id="auth-password" required="" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <p id="auth-error" class="error-text hidden"></p>
+        <button type="submit" id="btn-login" class="btn-primary btn-full">כניסה לרשימה</button>
+      </form>
+
+      <footer class="credit-footer">Designed &amp; Developed by Israel Arbov • v1.0.0</footer>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-badge">IA</div>
+        <div>
+          <h1 class="app-title">ArbovShop</h1>
+          <div id="header-branch-label" class="header-subtitle">רמי לוי - רמלה</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-open-favorites" class="icon-btn" title="מועדפים" aria-label="מועדפים">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </button>
+        <button id="btn-open-archive" class="icon-btn" title="ארכיון היסטוריה" aria-label="ארכיון היסטוריה">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5" rx="1"></rect><line x1="10" y1="12" x2="14" y2="12"></line>
+          </svg>
+        </button>
+        <button id="btn-open-settings" class="icon-btn" title="הגדרות" aria-label="הגדרות">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mode-nav">
+      <button id="tab-supermarket" class="mode-btn active">
+        <span>קניות בסופר</span>
+      </button>
+      <button id="tab-regular" class="mode-btn">
+        <span>רשימות רגילות</span>
+      </button>
+    </nav>
+
+    <main id="view-supermarket" class="main-content">
+      <div class="search-wrapper">
+        <div class="search-box">
+          <input type="text" id="super-search-input" placeholder="חיפוש מהסניף או כתיבה חופשית..." autocomplete="off">
+          <button id="btn-clear-search" class="clear-search hidden" aria-label="נקה חיפוש">×</button>
+        </div>
+        <div id="super-search-results" class="search-dropdown hidden"></div>
+      </div>
+
+      <button id="super-next-list-pill" class="next-list-pill hidden">
+        <span>פריטים שסומנו כ"חסר" וממתינים לקנייה הבאה: <strong id="super-next-count">0</strong></span>
+        <span class="pill-link">הצג</span>
+      </button>
+
+      <div id="super-categories-container" class="categories-container"></div>
+
+      <div id="super-empty-state" class="empty-state hidden">
+        <p>רשימת הסופר ריקה כרגע.</p>
+        <span>חפש מוצר למעלה או הוסף בלחיצה מהמועדפים (★).</span>
+      </div>
+
+      <footer class="credit-footer">Designed &amp; Developed by Israel Arbov • v1.0.0</footer>
+    </main>
+
+    <main id="view-regular" class="main-content hidden">
+      <div class="regular-lists-header">
+        <div id="regular-lists-bar" class="chips-bar"></div>
+        <button id="btn-new-regular-list" class="chip-add-btn" title="רשימה חדשה">+ רשימה</button>
+      </div>
+
+      <div id="regular-active-controls" class="regular-add-row">
+        <input type="text" id="regular-add-input" placeholder="הוסף פריט לרשימה..." autocomplete="off">
+        <button id="btn-add-regular-item" class="btn-primary">הוסף</button>
+        <button id="btn-delete-regular-list" class="icon-btn icon-danger" title="מחק רשימה זו" aria-label="מחק רשימה">×</button>
+      </div>
+
+      <button id="regular-next-list-pill" class="next-list-pill hidden">
+        <span>פריטים שסומנו כ"חסר" וממתינים לפעם הבאה: <strong id="regular-next-count">0</strong></span>
+        <span class="pill-link">הצג</span>
+      </button>
+
+      <div id="regular-items-container" class="regular-items-card"></div>
+
+      <div id="regular-empty-state" class="empty-state hidden">
+        <p>הרשימה ריקה כרגע.</p>
+        <span>צור רשימה חדשה או הקלד פריט למעלה.</span>
+      </div>
+
+      <footer class="credit-footer">Designed &amp; Developed by Israel Arbov • v1.0.0</footer>
+    </main>
+
+    <div id="super-bottom-bar" class="bottom-bar">
+      <div class="summary-info">
+        <div class="summary-main">
+          <span>סה"כ משוער:</span>
+          <strong id="super-total-price">₪0.00</strong>
+        </div>
+        <div class="summary-sub">
+          <span>בעגלה: <strong id="super-cart-price">₪0.00</strong></span>
+          <span>•</span>
+          <span id="super-progress-text">0/0 פריטים</span>
+        </div>
+      </div>
+      <button id="btn-archive-super" class="btn-archive">לארכיון</button>
+    </div>
+
+    <div id="regular-bottom-bar" class="bottom-bar hidden">
+      <div class="summary-info">
+        <div class="summary-main"><strong id="regular-list-title-bottom">רשימה רגילה</strong></div>
+        <div class="summary-sub"><span id="regular-progress-text">0/0 פריטים נקנו</span></div>
+      </div>
+      <button id="btn-archive-regular" class="btn-archive">לארכיון</button>
+    </div>
+  </div>
+
+  <!-- Modals -->
+  <div id="modal-note" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="note-modal-title">הערה לפריט</h2>
+        <button class="modal-close" data-close="modal-note">×</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="note-textarea" rows="3" placeholder="כתוב הערה..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-delete-note" class="btn-ghost-danger">מחק הערה</button>
+        <button id="btn-save-note" class="btn-primary">שמור הערה</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-favorites" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>פריטים מועדפים (★)</h2>
+        <button class="modal-close" data-close="modal-favorites">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="favorites-list-container" class="modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-archive" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>ארכיון קניות</h2>
+        <button class="modal-close" data-close="modal-archive">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="archive-list-container" class="archive-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>הגדרות</h2>
+        <button class="modal-close" data-close="modal-settings">×</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="input-group">
+          <label for="setting-branch">סניף סופרמרקט</label>
+          <select id="setting-branch">
+            <option value="rami_levy_ramla">רמי לוי - רמלה</option>
+            <option value="rami_levy_lod">רמי לוי - לוד</option>
+            <option value="yohananof_ramla">יוחננוף - רמלה</option>
+            <option value="universe_ramlod">יוניברס - רמלוד</option>
+            <option value="carrefour_ramla">קרפור - רמלה (אפקה/נאות בגין)</option>
+          </select>
+        </div>
+        <div class="settings-row-2">
+          <div class="input-group">
+            <label for="setting-refresh-day">יום רענון</label>
+            <select id="setting-refresh-day">
+              <option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option>
+              <option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label for="setting-refresh-hour">שעה</label>
+            <select id="setting-refresh-hour">
+              <option value="6">06:00</option><option value="8">08:00</option><option value="10">10:00</option>
+              <option value="12">12:00</option><option value="18">18:00</option><option value="22">22:00</option>
+            </select>
+          </div>
+        </div>
+        <div id="prices-last-updated" class="helper-text">עדכון מחירים אחרון: טוען...</div>
+        <div class="toggle-row">
+          <div>
+            <strong>אפשר משקל לפריטים שקילים</strong>
+            <div class="helper-text">מאפשר ק"ג לפירות, ירקות, בשר ומאפים</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-weight-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="settings-divider"></div>
+        <div class="settings-footer-actions">
+          <span class="version-pill">גרסה 1.0.0</span>
+          <button id="btn-logout" class="btn-ghost-danger">התנתק</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn-primary btn-full">שמור הגדרות</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-new-list" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>רשימה חדשה</h2>
+        <button class="modal-close" data-close="modal-new-list">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="input-group">
+          <label for="new-list-name">שם הרשימה</label>
+          <input type="text" id="new-list-name" placeholder="מקס סטוק, BOOM, חד פעמי...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-new-list" class="btn-primary btn-full">צור רשימה</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-next-list" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>ממתינים לרשימה הבאה</h2>
+        <button class="modal-close" data-close="modal-next-list">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="next-list-container" class="modal-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="./app.js"></script>
+
