@@ -2,8 +2,8 @@
 // ArbovShop - app.js (v1.0.0)
 // חשוב: מלא כאן את כתובת ה-Data API ואת המפתח מ-API Keys ב-Supabase!
 // =========================================================================
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://glylfzktvfodxmhlqbqd.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_ia6SIDh8bXTDcIpFN9gCzA_FaXgzKd7';
 
 const BRANCH_NAMES = {
   rami_levy_ramla: 'רמי לוי - רמלה',
