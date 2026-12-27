@@ -119,7 +119,7 @@ function bindUIEvents() {
   document.getElementById('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await state.client.auth.signInWithPassword({ email: document.getElementById('auth-email').value.trim(), password: document.getElementById('auth-password').value });
-    if (error) { const el = document.getElementById('auth-error'); el.textContent = 'אימייל או סיסמה שגויים'; el.classList.remove('hidden'); }
+   if (error) { const el = document.getElementById('auth-error'); el.textContent = error.message; el.classList.remove('hidden'); }
   });
   document.getElementById('btn-apply-update').addEventListener('click', () => state.waitingWorker ? state.waitingWorker.postMessage({ type: 'SKIP_WAITING' }) : window.location.reload());
   document.getElementById('tab-supermarket').addEventListener('click', () => setMode('supermarket'));
