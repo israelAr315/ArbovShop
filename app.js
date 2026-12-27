@@ -30,7 +30,7 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { wrap.innerHTML = ''; }, 2400);
 }
-function escapeHtml(str) { return String(str || '').replace(/&/g, '&').replace(//g, '>').replace(/"/g, '"'); }
+function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function getProductIcon(name, category) {
   const n = (name || '').toLowerCase();
   if (n.includes('עגבני')) return '🍅'; if (n.includes('מלפפון')) return '🥒'; if (n.includes('אבוקדו')) return '🥑';
