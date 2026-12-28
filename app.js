@@ -213,9 +213,33 @@ function renderSearchDropdown() {
 window.addCatItem = async (i, q) => {
   const cat = (state.pricesData.branches || {})[state.settings.branch_id] || [];
   const p = (!q ? cat.slice(0, 6) : cat.filter(x => (x.name || '').toLowerCase().includes(q)).slice(0, 15))[i];
-  if (!p || !getSuperList()) return;
-  await state.client.from('list_items').insert({ list_id: getSuperList().id, name: p.name, category: p.category, price: p.price, is_estimated: p.is_estimated, is_weighable: p.is_weighable, quantity: 1 });
+  const sl = getSuperList();
+  if (!p) return showToast('שגיאה: המוצר לא נמצא');
+  if (!sl) return showToast('שגיאה: חסרה רשימת supermarket ב-Supabase');
+  const { error } = await state.client.from('list_items').insert({
+    list_id: sl.id, name: p.name, category: p.category, price: p.price,
+    is_estimated: p.is_estimated, is_weighable: p.is_weighable, quantity: 1
+  });
+  if (error) return showToast('שגיאה בהוספה: ' + error.message);
   clearSearch();
+  await fetchAllData();
+  renderAll();
+};
+
+window.addFreeSuperItem = async () => {
+  const n = document.getElementById('super-search-input').value.trim();
+  const sl = getSuperList();
+  if (!n) return;
+  if (!sl) return showToast('שגיאה: חסרה רשימת supermarket ב-Supabase');
+  const g = guessCategoryAndEstimate(n);
+  const { error } = await state.client.from('list_items').insert({
+    list_id: sl.id, name: n, category: g.category, price: g.price,
+    is_estimated: true, is_weighable: g.weighable, quantity: 1
+  });
+  if (error) return showToast('שגיאה בהוספה: ' + error.message);
+  clearSearch();
+  await fetchAllData();
+  renderAll();
 };
 window.addFreeSuperItem = async () => {
   const n = document.getElementById('super-search-input').value.trim(); if (!n || !getSuperList()) return;
