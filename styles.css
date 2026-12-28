@@ -47,7 +47,8 @@ input[type="text"], input[type="email"], input[type="password"], select, textare
 .search-box input { border: none; padding: 10px 4px; background: transparent; }
 .clear-search { border: none; background: var(--surface-soft); color: var(--text-muted); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; }
 .search-dropdown { position: absolute; top: calc(100% + 6px); right: 0; left: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 12px 28px rgba(15,23,42,0.12); max-height: 300px; overflow-y: auto; z-index: 50; }
-.search-result-item { display: flex; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--surface-soft); cursor: pointer; }
+.search-result-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--surface-soft); cursor: pointer; }
+.search-dropdown { display: flex; flex-direction: column; }
 .search-result-meta { font-size: 0.78rem; color: var(--text-muted); }
 .search-result-price { font-weight: 600; color: var(--pastel-blue-accent); }
 .next-list-pill { display: flex; justify-content: space-between; background: var(--pastel-beige-bg); color: var(--pastel-beige-accent); border: 1px solid #FDE68A; border-radius: 12px; padding: 9px 14px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
