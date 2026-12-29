@@ -1,0 +1,30 @@
+name: Update Supermarket Prices
+
+on:
+  schedule:
+    - cron: '0 6 * * 3'
+  workflow_dispatch:
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Israeli Supermarket Scraper
+        run: pip install il-supermarket-scraper
+      - name: Run price updater
+        run: python scripts/update_prices.py
+      - name: Commit updated prices
+        run: |
+          git config user.name "ArbovShop Bot"
+          git config user.email "bot@arbovshop.local"
+          git add data/
+          git diff --quiet --staged || git commit -m "chore: update supermarket prices"
+          git push
