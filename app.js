@@ -31,6 +31,7 @@ const state = {
   favorites: [],
   archives: [],
   catalog: [],
+  catalogSource: 'fallback',
   catalogUpdatedAt: null,
   searchMatches: [],
   editingNoteItemId: null,
@@ -45,7 +46,7 @@ function showToast(msg) {
   if (!wrap) return;
   wrap.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { wrap.innerHTML = ''; }, 2600);
+  toastTimer = setTimeout(() => { wrap.innerHTML = ''; }, 3500);
 }
 
 function escapeHtml(str) {
@@ -73,7 +74,7 @@ function getProductIcon(name, category) {
   if (n.includes('תפוח')) return '🍎';
   if (n.includes('בננ')) return '🍌';
   if (n.includes('ביצ')) return '🥚';
-  if (n.includes('חלב') || n.includes('יוגורט')) return '🥛';
+  if (n.includes('חלב') || n.includes('יוגורט') || n.includes('גמדים')) return '🥛';
   if (n.includes('גבינ') || n.includes('קוטג')) return '🧀';
   if (n.includes('עוף') || n.includes('שניצל')) return '🍗';
   if (n.includes('דג') || n.includes('סלמון')) return '🐟';
@@ -90,7 +91,7 @@ function guessCategoryAndEstimate(name) {
   if (/(עגבני|מלפפון|אבוקדו|תפוח|בננ|גזר|בצל|חסה|פלפל|לימון|תפוז|תות|ירק|פרי|תפוחי אדמה)/.test(n)) {
     return { category: 'פירות וירקות', price: 9.90, weighable: true };
   }
-  if (/(חלב|גבינ|קוטג|יוגורט|שמנת|חמאה|מעדן|לבן|שוקו|ביצ)/.test(n)) {
+  if (/(חלב|גבינ|קוטג|יוגורט|שמנת|חמאה|מעדן|גמדים|מילקי|דנונה|שוקו|ביצ)/.test(n)) {
     return { category: 'גבינות ומוצרי חלב', price: 11.90, weighable: false };
   }
   if (/(עוף|בשר|שניצל|הודו|טחון|סלמון|דג|קבב|המבורגר|נקניק)/.test(n)) {
@@ -131,13 +132,14 @@ function loadOfflineCache() {
 
 async function loadBranchCatalog(branchId) {
   const bId = branchId || state.settings.branch_id || 'rami_levy_ramla';
-  // 1. נסה לטעון קובץ ייעודי לסניף (שנוצר אוטומטית מה-XML של הרשת)
+  // 1. טען קובץ מחירים אמיתי של הסניף שנמשך מהרשת
   try {
-    const res = await fetch(`./data/prices_${bId}.json`, { cache: 'no-store' });
+    const res = await fetch(`./data/prices_${bId}.json?t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
       if (Array.isArray(json.items) && json.items.length > 0) {
         state.catalog = json.items;
+        state.catalogSource = json.store_label || bId;
         state.catalogUpdatedAt = json.updated_at || null;
         updatePricesLabel();
         return;
@@ -145,15 +147,16 @@ async function loadBranchCatalog(branchId) {
     }
   } catch {}
 
-  // 2. גיבוי: טען מ-data/prices.json המאוחד
+  // 2. גיבוי: נסה קובץ prices.json המאוחד
   try {
-    const res = await fetch('./data/prices.json', { cache: 'no-store' });
+    const res = await fetch(`./data/prices.json?t=${Date.now()}`, { cache: 'no-store' });
     if (res.ok) {
       const json = await res.json();
       const branches = json.branches || {};
       state.catalog = (branches[bId] && branches[bId].length > 0)
         ? branches[bId]
-        : (branches.rami_levy_ramla || json.default_catalog || []);
+        : (json.default_catalog || []);
+      state.catalogSource = 'קטלוג בסיסי (יש להריץ עדכון מחירים ב-Actions)';
       state.catalogUpdatedAt = json.updated_at || null;
       updatePricesLabel();
     }
@@ -167,7 +170,7 @@ function updatePricesLabel() {
   const dt = state.catalogUpdatedAt
     ? new Date(state.catalogUpdatedAt).toLocaleDateString('he-IL')
     : 'לא ידוע';
-  el.textContent = `קטלוג פעיל: ${count.toLocaleString('he-IL')} מוצרים (עודכן: ${dt})`;
+  el.textContent = `מקור: ${state.catalogSource} • ${count.toLocaleString('he-IL')} מוצרים (${dt})`;
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -211,23 +214,37 @@ window.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
+async function ensureSuperList() {
+  let sl = getSuperList();
+  if (sl) return sl;
+  await fetchAllData();
+  sl = getSuperList();
+  if (sl) return sl;
+
+  const { data, error } = await state.client
+    .from('shopping_lists')
+    .insert({ name: 'קניות בסופר', list_type: 'supermarket' })
+    .select()
+    .single();
+
+  if (error) {
+    showToast('שגיאת Supabase: ' + error.message);
+    return null;
+  }
+  if (data) {
+    state.lists.push(data);
+    return data;
+  }
+  return null;
+}
+
 async function onAuthenticated(session) {
   state.session = session;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').classList.remove('hidden');
   loadOfflineCache();
   await fetchAllData();
-
-  // ודא שקיימת רשימת סופרמרקט ב-Supabase
-  if (!getSuperList()) {
-    const { data } = await state.client
-      .from('shopping_lists')
-      .insert({ name: 'קניות בסופר', list_type: 'supermarket' })
-      .select()
-      .single();
-    if (data) state.lists.push(data);
-  }
-
+  await ensureSuperList();
   await loadBranchCatalog(state.settings.branch_id);
 
   state.client.channel('arbovshop-live')
@@ -250,13 +267,16 @@ async function fetchAllData() {
       state.client.from('favorites').select('*').order('created_at', { ascending: true }),
       state.client.from('archives').select('*').order('archived_at', { ascending: false })
     ]);
+    if (lr.error) showToast('שגיאת קריאה מ-Supabase: ' + lr.error.message);
     if (sr.data) state.settings = { ...state.settings, ...sr.data };
     if (lr.data) state.lists = lr.data;
     if (ir.data) state.items = ir.data;
     if (fr.data) state.favorites = fr.data;
     if (ar.data) state.archives = ar.data;
     saveOfflineCache();
-  } catch {}
+  } catch (err) {
+    showToast('שגיאת תקשורת: ' + (err.message || err));
+  }
 }
 
 function bindUIEvents() {
@@ -536,9 +556,9 @@ function renderSearchDropdown() {
 
 window.addCatItem = async (idx) => {
   const p = state.searchMatches[idx];
-  const sl = getSuperList();
   if (!p) return showToast('המוצר לא נמצא');
-  if (!sl) return showToast('שגיאה: חסרה רשימת סופר ב-Supabase');
+  const sl = await ensureSuperList();
+  if (!sl) return;
   const { error } = await state.client.from('list_items').insert({
     list_id: sl.id,
     name: p.name,
@@ -558,9 +578,9 @@ window.addCatItem = async (idx) => {
 
 window.addFreeSuperItem = async () => {
   const n = document.getElementById('super-search-input').value.trim();
-  const sl = getSuperList();
   if (!n) return;
-  if (!sl) return showToast('שגיאה: חסרה רשימת סופר ב-Supabase');
+  const sl = await ensureSuperList();
+  if (!sl) return;
   const g = guessCategoryAndEstimate(n);
   const { error } = await state.client.from('list_items').insert({
     list_id: sl.id,
@@ -630,7 +650,7 @@ window.togFav = async (id) => {
 window.addFavToList = async (favId) => {
   const f = state.favorites.find(x => x.id === favId);
   if (!f) return;
-  const targetListId = state.mode === 'supermarket' ? getSuperList()?.id : state.activeRegularListId;
+  const targetListId = state.mode === 'supermarket' ? (await ensureSuperList())?.id : state.activeRegularListId;
   if (!targetListId) return showToast('יש ליצור רשימה קודם');
   const { error } = await state.client.from('list_items').insert({
     list_id: targetListId,
