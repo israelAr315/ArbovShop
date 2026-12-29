@@ -15,11 +15,11 @@ import israeli_prices as ilp
 DATA_DIR = "data"
 
 TARGET_BRANCHES = {
-    "rami_levy_ramla": {"chain_hint": "rami", "keywords": ["רמלה"]},
-    "rami_levy_lod": {"chain_hint": "rami", "keywords": ["לוד"]},
+    "rami_levy_ramla": {"chain_hint": "rami", "keywords": ["רמלה", "הרצל"]},
+    "rami_levy_lod": {"chain_hint": "rami", "keywords": ["לוד", "הציונות"]},
     "yohananof_ramla": {"chain_hint": "yochan", "keywords": ["רמלה"]},
-    "universe_ramlod": {"chain_hint": "shufersal", "keywords": ["רמל"]},
-    "carrefour_ramla": {"chain_hint": "carrefour", "keywords": ["רמלה"]},
+    "universe_ramlod": {"chain_hint": "shufersal", "keywords": ["הצופית", "יוניברס", "רמלה"]},
+    "carrefour_ramla": {"chain_hint": "carrefour", "keywords": ["רמלה", "אבא אחימאיר"]},
 }
 
 
@@ -51,10 +51,15 @@ def find_store(stores_file, keywords):
         blob = f"{getattr(st, 'name', '')} {getattr(st, 'city', '')} {getattr(st, 'address', '')}".lower()
         if all(k.lower() in blob for k in keywords):
             return st
-    # ניסיון 2 (ליוניברס רמלוד): חיפוש "יוניברס" או "רמלה"
+    # ניסיון 2: התאמה מדויקת לסניף הצופית / יוניברס רמלה לוד או רמלה/לוד
     for st in stores:
         blob = f"{getattr(st, 'name', '')} {getattr(st, 'city', '')} {getattr(st, 'address', '')}".lower()
-        if "יוניברס" in blob or any(k.lower() in blob for k in keywords):
+        if "הצופית" in blob or ("יוניברס" in blob and "רמל" in blob):
+            return st
+    # ניסיון 3: התאמה לאחת ממילות המפתח
+    for st in stores:
+        blob = f"{getattr(st, 'name', '')} {getattr(st, 'city', '')} {getattr(st, 'address', '')}".lower()
+        if any(k.lower() in blob for k in keywords):
             return st
     return stores[0] if stores else None
 
