@@ -17,8 +17,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install Israeli Supermarket Scraper
-        run: pip install il-supermarket-scraper
+      - name: Install israeli-prices
+        run: pip install israeli-prices
       - name: Run price updater
         run: python scripts/update_prices.py
       - name: Commit updated prices
