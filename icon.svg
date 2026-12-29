@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#E0F2FE"/>
+  <g transform="translate(0, 12)">
+    <!-- Family silhouettes inside cart -->
+    <circle cx="192" cy="168" r="32" fill="#7E22CE"/>
+    <path d="M144 264c0-26.4 21.6-48 48-48s48 21.6 48 48v24h-96v-24z" fill="#A855F7"/>
+    <circle cx="320" cy="168" r="32" fill="#BE185D"/>
+    <path d="M272 264c0-26.4 21.6-48 48-48s48 21.6 48 48v24h-96v-24z" fill="#EC4899"/>
+    <circle cx="256" cy="200" r="24" fill="#15803D"/>
+    <path d="M220 272c0-20 16-36 36-36s36 16 36 36v16h-72v-16z" fill="#22C55E"/>
+    <!-- Shopping Cart -->
+    <path d="M72 136h48l36 176h224l36-120H136" stroke="#0284C7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M156 312h224l25.6-84H140L156 312z" fill="#BAE6FD" fill-opacity="0.7"/>
+    <circle cx="192" cy="368" r="28" fill="#0284C7"/>
+    <circle cx="344" cy="368" r="28" fill="#0284C7"/>
+  </g>
+</svg>
