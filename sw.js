@@ -1,46 +1,37 @@
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const CACHE_NAME = `arbovshop-cache-v${APP_VERSION}`;
 const ASSETS_TO_CACHE = ['./', './index.html', './styles.css', './app.js', './manifest.json', './data/prices.json'];
 
-self.addEventListener('install', (e) =&gt; {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) =&gt; c.addAll(ASSETS_TO_CACHE)));
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS_TO_CACHE)));
 });
 
-self.addEventListener('activate', (e) =&gt; {
+self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =&gt;
-      Promise.all(keys.filter((k) =&gt; k.startsWith('arbovshop-cache-') &amp;&amp; k !== CACHE_NAME).map((k) =&gt; caches.delete(k)))
-    ).then(() =&gt; self.clients.claim())
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k.startsWith('arbovshop-cache-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('message', (e) =&gt; {
-  if (e.data &amp;&amp; e.data.type === 'SKIP_WAITING') self.skipWaiting();
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-self.addEventListener('fetch', (e) =&gt; {
+// Network-First כדי שכל עדכון ב-GitHub/Netlify ייראה מיד, עם גיבוי אוטומטי לאופליין
+self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (url.hostname.includes('supabase.co')) return;
-  if (url.pathname.endsWith('prices.json')) {
-    e.respondWith(
-      fetch(e.request).then((res) =&gt; {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) =&gt; c.put(e.request, clone));
-        return res;
-      }).catch(() =&gt; caches.match(e.request))
-    );
-    return;
-  }
+  if (url.hostname.includes('supabase.co') || e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then((cached) =&gt; {
-      const net = fetch(e.request).then((res) =&gt; {
-        if (res &amp;&amp; res.status === 200 &amp;&amp; e.request.method === 'GET') {
+    fetch(e.request)
+      .then((res) => {
+        if (res && res.status === 200) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) =&gt; c.put(e.request, clone));
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
         }
         return res;
-      }).catch(() =&gt; cached);
-      return cached || net;
-    })
+      })
+      .catch(() => caches.match(e.request))
   );
 });
