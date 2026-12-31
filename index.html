@@ -4,83 +4,105 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#E0F2FE" />
-  <title>ArbovShop - רשימת קניות משותפת</title>
+  <title>ArbovShop</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=1.1.0" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Heebo', 'sans-serif'] },
+          colors: {
+            appBg: '#F7F9FC',
+            pastelBlueBg: '#E0F2FE',
+            pastelBlue: '#0284C7',
+            pastelGreenBg: '#DCFCE7',
+            pastelGreen: '#15803D',
+            pastelPinkBg: '#FCE7F3',
+            pastelPink: '#BE185D',
+            pastelLavenderBg: '#F3E8FF',
+            pastelLavender: '#7E22CE',
+            pastelBeigeBg: '#FEF3C7',
+            pastelBeige: '#B45309',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      font-family: 'Heebo', sans-serif;
+      background-color: #F7F9FC;
+      color: #1E293B;
+      height: 100%;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body>
-  <div id="update-banner" class="banner banner-update hidden">
-    <span>קיימת גרסה חדשה של ArbovShop</span>
-    <button id="btn-apply-update" class="btn-small-light">עדכן עכשיו</button>
-  </div>
+<body class="h-full flex justify-center bg-[#EEF2F6] select-none">
 
-  <div id="offline-banner" class="banner banner-offline hidden">
-    <span>אין קליטה — השינויים נשמרים ויסתנכרנו כשהרשת תחזור</span>
-  </div>
+  <!-- Main Mobile/Desktop App Container -->
+  <div id="app-shell" class="relative w-full max-w-lg h-full bg-appBg flex flex-col shadow-sm overflow-hidden">
 
-  <section id="auth-screen" class="auth-screen">
-    <div class="auth-card">
-      <div class="brand-logo-lg">
-        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="24" cy="21" r="4" fill="#7E22CE"/>
-          <path d="M18 33c0-3.3 2.7-6 6-6s6 2.7 6 6v3H18v-3z" fill="#A855F7"/>
-          <circle cx="40" cy="21" r="4" fill="#BE185D"/>
-          <path d="M34 33c0-3.3 2.7-6 6-6s6 2.7 6 6v3H34v-3z" fill="#EC4899"/>
-          <circle cx="32" cy="25" r="3" fill="#15803D"/>
-          <path d="M27.5 34c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5v2h-9v-2z" fill="#22C55E"/>
-          <path d="M9 17h6l4.5 22h28l4.5-15H17" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M19.5 39h28l3.2-10.5H17.5L19.5 39z" fill="#BAE6FD" fill-opacity="0.7"/>
-          <circle cx="24" cy="46" r="3.5" fill="#0284C7"/>
-          <circle cx="43" cy="46" r="3.5" fill="#0284C7"/>
-        </svg>
-      </div>
-      <h1 class="auth-title">ArbovShop</h1>
-      <p class="auth-subtitle">רשימת הקניות המשותפת שלנו</p>
-
-      <form id="login-form" class="auth-form">
-        <div class="input-group">
-          <label for="auth-email">אימייל</label>
-          <input type="email" id="auth-email" required autocomplete="email" placeholder="name@example.com" />
-        </div>
-        <div class="input-group">
-          <label for="auth-password">סיסמה</label>
-          <input type="password" id="auth-password" required autocomplete="current-password" placeholder="••••••••" />
-        </div>
-        <p id="auth-error" class="error-text hidden"></p>
-        <button type="submit" id="btn-login" class="btn-primary btn-full">כניסה לרשימה</button>
-      </form>
-
-      <footer class="credit-footer">Designed &amp; Developed by Israel Arbov • v1.1.0</footer>
+    <!-- Update Available Banner -->
+    <div id="update-banner" class="hidden bg-sky-600 text-white text-xs font-medium px-4 py-2 flex items-center justify-between shrink-0 z-40">
+      <span>גרסה חדשה של ArbovShop זמינה</span>
+      <button id="btn-apply-update" class="px-3 py-1 rounded-lg bg-white text-sky-700 font-bold text-xs">רענן עכשיו</button>
     </div>
-  </section>
 
-  <div id="app-shell" class="app-shell hidden">
-    <header class="app-header">
-      <div class="header-brand">
-        <div class="brand-badge">IA</div>
+    <!-- Offline Banner -->
+    <div id="offline-banner" class="hidden bg-amber-100 text-amber-800 text-[11px] font-semibold px-4 py-1.5 text-center border-b border-amber-200 shrink-0 z-40">
+      אין קליטה • כל השינויים נשמרים מיד ויסתנכרנו אוטומטית
+    </div>
+
+    <!-- Toast -->
+    <div id="app-toast" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg whitespace-nowrap"></div>
+
+    <!-- App Header -->
+    <header class="bg-white px-4 py-2.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-pastelBlueBg border border-sky-200 flex items-center justify-center shrink-0">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="21" r="4" fill="#7E22CE"/>
+            <path d="M18 33c0-3.3 2.7-6 6-6s6 2.7 6 6v3H18v-3z" fill="#A855F7"/>
+            <circle cx="40" cy="21" r="4" fill="#BE185D"/>
+            <path d="M34 33c0-3.3 2.7-6 6-6s6 2.7 6 6v3H34v-3z" fill="#EC4899"/>
+            <circle cx="32" cy="25" r="3" fill="#15803D"/>
+            <path d="M27.5 34c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5v2h-9v-2z" fill="#22C55E"/>
+            <path d="M9 17h6l4.5 22h28l4.5-15H17" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19.5 39h28l3.2-10.5H17.5L19.5 39z" fill="#BAE6FD" fill-opacity="0.7"/>
+            <circle cx="24" cy="46" r="3.5" fill="#0284C7"/>
+            <circle cx="43" cy="46" r="3.5" fill="#0284C7"/>
+          </svg>
+        </div>
         <div>
-          <h1 class="app-title">ArbovShop</h1>
-          <div id="header-branch-label" class="header-subtitle">רמי לוי - רמלה</div>
+          <h1 class="text-base font-bold text-slate-800 leading-tight">ArbovShop</h1>
+          <div id="header-sync-status" class="hidden text-[11px] text-amber-600 font-medium items-center gap-1"></div>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button id="btn-open-favorites" class="icon-btn" title="מועדפים" aria-label="מועדפים">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div class="flex items-center gap-1.5">
+        <button onclick="openModal('favorites')" title="מועדפים" class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center transition">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
           </svg>
         </button>
-        <button id="btn-open-archive" class="icon-btn" title="ארכיון היסטוריה" aria-label="ארכיון היסטוריה">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <button onclick="openModal('archive')" title="ארכיון" class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center transition">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>
           </svg>
         </button>
-        <button id="btn-open-settings" class="icon-btn" title="הגדרות" aria-label="הגדרות">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <button onclick="openModal('settings')" title="הגדרות" class="w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center transition">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
@@ -88,218 +110,298 @@
       </div>
     </header>
 
-    <nav class="mode-nav">
-      <button id="tab-supermarket" class="mode-btn active">
-        <span>קניות בסופר</span>
+    <!-- Mode Navigation -->
+    <nav class="bg-white px-3 py-2 border-b border-slate-200 grid grid-cols-2 gap-2 shrink-0">
+      <button id="tab-supermarket" onclick="setMode('supermarket')" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border transition bg-pastelBlueBg text-pastelBlue border-sky-200">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span>רשימת קניות</span>
       </button>
-      <button id="tab-regular" class="mode-btn">
-        <span>רשימות רגילות</span>
+      <button id="tab-regular" onclick="setMode('regular')" class="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold border transition bg-appBg text-slate-500 border-slate-200">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span>רשימות נוספות</span>
       </button>
     </nav>
 
-    <main id="view-supermarket" class="main-content">
-      <div class="search-wrapper">
-        <div class="search-box">
-          <input type="text" id="super-search-input" placeholder="חיפוש מהסניף או כתיבה חופשית..." autocomplete="off" />
-          <button id="btn-clear-search" class="clear-search hidden" aria-label="נקה חיפוש">×</button>
+    <!-- VIEW 1: MAIN SHOPPING LIST -->
+    <div id="view-supermarket" class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3.5 space-y-3 pb-24">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-sm focus-within:border-pastelBlue">
+          <span id="live-icon-preview" class="text-xl leading-none shrink-0">🛒</span>
+          <input id="super-search" type="text" placeholder="הקלד שם מוצר..."
+            oninput="updateLivePreview()"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); addFreeSuperItem(); }"
+            class="w-full text-sm py-1 bg-transparent focus:outline-none text-slate-700 placeholder-slate-400" />
+          <button onclick="addFreeSuperItem()" class="px-3.5 py-1.5 rounded-xl bg-pastelBlue text-white text-xs font-semibold hover:bg-sky-700 active:scale-95 transition shrink-0">
+            הוסף
+          </button>
         </div>
-        <div id="super-search-results" class="search-dropdown hidden"></div>
+
+        <div id="live-category-hint" class="hidden text-[11px] text-slate-500 px-2 flex items-center justify-between">
+          <span>ייכנס אוטומטית לקטגוריה: <strong id="live-category-name" class="text-pastelBlue"></strong></span>
+          <span class="text-slate-400">הקש Enter</span>
+        </div>
       </div>
 
-      <button id="super-next-list-pill" class="next-list-pill hidden">
-        <span>פריטים שסומנו כ"חסר" וממתינים לקנייה הבאה: <strong id="super-next-count">0</strong></span>
-        <span class="pill-link">הצג</span>
+      <button id="super-missing-pill" onclick="openNextListModal('supermarket')" class="hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-pastelBeigeBg border border-amber-200 text-pastelBeige text-xs font-medium">
+        <span>ממתינים לקנייה הבאה ("חסר"): <strong id="super-missing-count">0</strong></span>
+        <span class="underline font-semibold">צפה</span>
       </button>
 
-      <div id="super-categories-container" class="categories-container"></div>
+      <div id="super-categories" class="space-y-3.5"></div>
 
-      <div id="super-empty-state" class="empty-state hidden">
-        <p>רשימת הסופר ריקה כרגע.</p>
-        <span>חפש מוצר למעלה או הוסף בלחיצה מהמועדפים (★).</span>
+      <footer class="text-center text-[11px] text-slate-400 pt-2 pb-2">
+        Designed &amp; Developed by Israel Arbov • v2.2.0
+      </footer>
+    </div>
+
+    <!-- VIEW 2: REGULAR LISTS -->
+    <div id="view-regular" class="hidden flex-1 overflow-y-auto no-scrollbar px-3.5 py-3.5 space-y-3 pb-24">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div id="regular-chips" class="flex items-center gap-1.5"></div>
+        <button onclick="openNewListModal()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-pastelBlue bg-pastelBlueBg text-pastelBlue whitespace-nowrap hover:bg-sky-100 transition">
+          + רשימה חדשה
+        </button>
       </div>
 
-      <footer class="credit-footer">Designed &amp; Developed by Israel Arbov • v1.1.0</footer>
-    </main>
-
-    <main id="view-regular" class="main-content hidden">
-      <div class="regular-lists-header">
-        <div id="regular-lists-bar" class="chips-bar"></div>
-        <button id="btn-new-regular-list" class="chip-add-btn" title="רשימה חדשה">+ רשימה</button>
+      <div id="regular-no-lists-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-pastelLavenderBg text-pastelLavender flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+            <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm font-bold text-slate-700">עדיין אין רשימות נוספות</div>
+          <p class="text-xs text-slate-500 mt-1">צור רשימות קבועות משלך (למשל: מקס סטוק, פארם, חד פעמי) והן יישמרו כאן עבור שניכם.</p>
+        </div>
+        <button onclick="openNewListModal()" class="px-4 py-2 rounded-xl bg-pastelBlue text-white text-xs font-semibold hover:bg-sky-700 transition">
+          + צור רשימה ראשונה
+        </button>
       </div>
 
-      <div id="regular-active-controls" class="regular-add-row">
-        <input type="text" id="regular-add-input" placeholder="הוסף פריט לרשימה..." autocomplete="off" />
-        <button id="btn-add-regular-item" class="btn-primary">הוסף</button>
-        <button id="btn-delete-regular-list" class="icon-btn icon-danger" title="מחק רשימה זו" aria-label="מחק רשימה">×</button>
+      <div id="regular-active-section" class="space-y-3">
+        <div class="flex items-center gap-2">
+          <input id="regular-input" type="text" placeholder="הוסף פריט לרשימה..."
+            onkeydown="if(event.key==='Enter') addRegularItem()"
+            class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-pastelBlue" />
+          <button onclick="addRegularItem()" class="px-4 py-2.5 rounded-xl bg-pastelBlue text-white text-xs font-semibold hover:bg-sky-700 transition">
+            הוסף
+          </button>
+        </div>
+
+        <button id="regular-missing-pill" onclick="openNextListModal('regular')" class="hidden w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-pastelBeigeBg border border-amber-200 text-pastelBeige text-xs font-medium">
+          <span>ממתינים לפעם הבאה ("חסר"): <strong id="regular-missing-count">0</strong></span>
+          <span class="underline font-semibold">צפה</span>
+        </button>
+
+        <div id="regular-items-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100"></div>
       </div>
 
-      <button id="regular-next-list-pill" class="next-list-pill hidden">
-        <span>פריטים שסומנו כ"חסר" וממתינים לפעם הבאה: <strong id="regular-next-count">0</strong></span>
-        <span class="pill-link">הצג</span>
+      <footer class="text-center text-[11px] text-slate-400 pt-2 pb-2">
+        Designed &amp; Developed by Israel Arbov • v2.2.0
+      </footer>
+    </div>
+
+    <!-- BOTTOM BAR (SUPERMARKET) -->
+    <div id="bottom-bar-super" class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between shadow-[0_-4px_12px_rgba(15,23,42,0.04)] z-20">
+      <div>
+        <div id="super-total-count" class="text-sm font-bold text-slate-800">0 פריטים ברשימה</div>
+        <div id="super-checked-count" class="text-[11px] text-pastelGreen font-semibold mt-0.5">0/0 בעגלה</div>
+      </div>
+      <button onclick="archiveCurrentList('supermarket')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pastelGreenBg text-pastelGreen border border-green-200 text-xs font-semibold hover:bg-green-200/70 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        <span>סיום ולארכיון</span>
       </button>
+    </div>
 
-      <div id="regular-items-container" class="regular-items-card"></div>
-
-      <div id="regular-empty-state" class="empty-state hidden">
-        <p>הרשימה ריקה כרגע.</p>
-        <span>צור רשימה חדשה או הקלד פריט למעלה.</span>
+    <!-- BOTTOM BAR (REGULAR) -->
+    <div id="bottom-bar-regular" class="hidden absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center justify-between shadow-[0_-4px_12px_rgba(15,23,42,0.04)] z-20">
+      <div>
+        <div id="regular-bottom-title" class="text-sm font-bold text-slate-800">רשימה</div>
+        <div id="regular-checked-count" class="text-[11px] text-slate-500 mt-0.5">0/0 פריטים נקנו</div>
       </div>
+      <button onclick="archiveCurrentList('regular')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pastelGreenBg text-pastelGreen border border-green-200 text-xs font-semibold hover:bg-green-200/70 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/>
+        </svg>
+        <span>סיום ולארכיון</span>
+      </button>
+    </div>
 
-      <footer class="credit-footer">Designed &amp; Developed by Israel Arbov • v1.1.0</footer>
-    </main>
-
-    <div id="super-bottom-bar" class="bottom-bar">
-      <div class="summary-info">
-        <div class="summary-main">
-          <span>סה"כ משוער:</span>
-          <strong id="super-total-price">₪0.00</strong>
+    <!-- MODALS -->
+    <!-- NOTE MODAL -->
+    <div id="modal-note" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 id="note-modal-title" class="text-sm font-bold text-slate-800">הערה לפריט</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
         </div>
-        <div class="summary-sub">
-          <span>בעגלה: <strong id="super-cart-price">₪0.00</strong></span>
-          <span>•</span>
-          <span id="super-progress-text">0/0 פריטים</span>
+        <div class="p-4">
+          <textarea id="note-modal-textarea" rows="3" placeholder="כתוב הערה לפריט..." class="w-full p-3 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-pastelBlue focus:outline-none resize-none"></textarea>
+        </div>
+        <div class="px-4 pb-4 flex items-center justify-between gap-2">
+          <button onclick="deleteCurrentNote()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-red-600 border border-red-100 bg-red-50/50 hover:bg-red-50">מחק הערה</button>
+          <button onclick="saveCurrentNote()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-pastelBlue text-white hover:bg-sky-700">שמור הערה</button>
         </div>
       </div>
-      <button id="btn-archive-super" class="btn-archive">לארכיון</button>
     </div>
 
-    <div id="regular-bottom-bar" class="bottom-bar hidden">
-      <div class="summary-info">
-        <div class="summary-main"><strong id="regular-list-title-bottom">רשימה רגילה</strong></div>
-        <div class="summary-sub"><span id="regular-progress-text">0/0 פריטים נקנו</span></div>
-      </div>
-      <button id="btn-archive-regular" class="btn-archive">לארכיון</button>
-    </div>
-  </div>
-
-  <!-- Modals -->
-  <div id="modal-note" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="note-modal-title">הערה לפריט</h2>
-        <button class="modal-close" data-close="modal-note">×</button>
-      </div>
-      <div class="modal-body">
-        <textarea id="note-textarea" rows="3" placeholder="כתוב הערה..."></textarea>
-      </div>
-      <div class="modal-footer">
-        <button id="btn-delete-note" class="btn-ghost-danger">מחק הערה</button>
-        <button id="btn-save-note" class="btn-primary">שמור הערה</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-favorites" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>פריטים מועדפים (★)</h2>
-        <button class="modal-close" data-close="modal-favorites">×</button>
-      </div>
-      <div class="modal-body">
-        <div id="favorites-list-container" class="modal-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-archive" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>ארכיון קניות</h2>
-        <button class="modal-close" data-close="modal-archive">×</button>
-      </div>
-      <div class="modal-body">
-        <div id="archive-list-container" class="archive-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-settings" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>הגדרות</h2>
-        <button class="modal-close" data-close="modal-settings">×</button>
-      </div>
-      <div class="modal-body settings-body">
-        <div class="input-group">
-          <label for="setting-branch">סניף סופרמרקט</label>
-          <select id="setting-branch">
-            <option value="rami_levy_ramla">רמי לוי - רמלה</option>
-            <option value="rami_levy_lod">רמי לוי - לוד</option>
-            <option value="yohananof_ramla">יוחננוף - רמלה</option>
-            <option value="universe_ramlod">יוניברס - רמלוד</option>
-            <option value="carrefour_ramla">קרפור - רמלה (אפקה/נאות בגין)</option>
-          </select>
-        </div>
-        <div class="settings-row-2">
-          <div class="input-group">
-            <label for="setting-refresh-day">יום רענון</label>
-            <select id="setting-refresh-day">
-              <option value="0">ראשון</option><option value="1">שני</option><option value="2">שלישי</option>
-              <option value="3">רביעי</option><option value="4">חמישי</option><option value="5">שישי</option><option value="6">שבת</option>
-            </select>
+    <!-- FAVORITES MODAL -->
+    <div id="modal-favorites" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <h3 class="text-sm font-bold text-slate-800">מועדפים</h3>
           </div>
-          <div class="input-group">
-            <label for="setting-refresh-hour">שעה</label>
-            <select id="setting-refresh-hour">
-              <option value="6">06:00</option><option value="8">08:00</option><option value="10">10:00</option>
-              <option value="12">12:00</option><option value="18">18:00</option><option value="22">22:00</option>
-            </select>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div class="p-4 overflow-y-auto no-scrollbar space-y-2">
+          <p class="text-[11px] text-slate-500 mb-2">לחץ על "+ הוסף" כדי להקפיץ פריט קבוע ישר לרשימה.</p>
+          <div id="favorites-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARCHIVE MODAL -->
+    <div id="modal-archive" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h3 class="text-sm font-bold text-slate-800">ארכיון קניות</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div id="archive-list" class="p-4 overflow-y-auto no-scrollbar space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="modal-settings" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h3 class="text-sm font-bold text-slate-800">הגדרות</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div class="p-4 overflow-y-auto no-scrollbar space-y-4">
+          <div class="flex items-center justify-between p-3.5 rounded-2xl bg-appBg border border-slate-200">
+            <div class="pl-2">
+              <div class="text-xs font-semibold text-slate-800">אפשר משקל לפריטים שקילים (ק"ג)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">קפיצות של 0.5 ק"ג לפירות, ירקות ובשר</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="setting-weight-toggle" type="checkbox" onchange="toggleWeightMode()" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pastelBlue"></div>
+            </label>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-800 space-y-1">
+            <div class="font-bold">✓ כניסה ישירה וסנכרון חכם פעילים</div>
+            <p class="text-[11px] text-emerald-700">האפליקציה נפתחת מיד ללא סיסמה ושומרת שינויים גם בלי קליטה בסופר.</p>
+          </div>
+          <div class="border-t border-slate-100 pt-3 flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">ArbovShop v2.2.0</span>
+            <button onclick="closeAllModals()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-pastelBlue text-white">סגור</button>
           </div>
         </div>
-        <div id="prices-last-updated" class="helper-text">עדכון מחירים אחרון: טוען...</div>
-        <div class="toggle-row">
-          <div>
-            <strong>אפשר משקל לפריטים שקילים</strong>
-            <div class="helper-text">מאפשר ק"ג לפירות, ירקות, בשר ומאפים</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="setting-weight-toggle" />
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="settings-divider"></div>
-        <div class="settings-footer-actions">
-          <span class="version-pill">גרסה 1.1.0</span>
-          <button id="btn-logout" class="btn-ghost-danger">התנתק</button>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="btn-save-settings" class="btn-primary btn-full">שמור הגדרות</button>
       </div>
     </div>
-  </div>
 
-  <div id="modal-new-list" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>רשימה חדשה</h2>
-        <button class="modal-close" data-close="modal-new-list">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="input-group">
-          <label for="new-list-name">שם הרשימה</label>
-          <input type="text" id="new-list-name" placeholder="מקס סטוק, BOOM, חד פעמי..." />
+    <!-- EDIT ITEM MODAL (RENAME VIA LONG PRESS) -->
+    <div id="modal-edit-item" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">שינוי שם מוצר</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div class="p-4 space-y-2">
+          <label class="block text-xs font-medium text-slate-500">שם המוצר</label>
+          <input id="edit-item-name-input" type="text" placeholder="שם המוצר..."
+            onkeydown="if(event.key==='Enter') saveEditItem()"
+            class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-pastelBlue focus:outline-none" />
+          <p class="text-[11px] text-slate-400">אם השם החדש שייך לקטגוריה אחרת, המוצר יעבור אליה אוטומטית.</p>
+        </div>
+        <div class="px-4 pb-4 flex items-center justify-end gap-2">
+          <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 border border-slate-200 bg-white">ביטול</button>
+          <button onclick="saveEditItem()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-pastelBlue text-white">שמור שם</button>
         </div>
       </div>
-      <div class="modal-footer">
-        <button id="btn-confirm-new-list" class="btn-primary btn-full">צור רשימה</button>
+    </div>
+
+    <!-- MOVE ITEM CATEGORY MODAL (FROM 3-DOTS MENU) -->
+    <div id="modal-move-category" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h3 id="move-category-title" class="text-sm font-bold text-slate-800 truncate">העבר לקטגוריה</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base shrink-0">×</button>
+        </div>
+        <div id="move-category-list" class="p-3 overflow-y-auto no-scrollbar space-y-1.5"></div>
       </div>
     </div>
-  </div>
 
-  <div id="modal-next-list" class="modal-overlay hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>ממתינים לרשימה הבאה</h2>
-        <button class="modal-close" data-close="modal-next-list">×</button>
-      </div>
-      <div class="modal-body">
-        <div id="next-list-container" class="modal-list"></div>
+    <!-- RENAME CATEGORY MODAL (LONG PRESS ON HEADER) -->
+    <div id="modal-rename-category" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">שינוי שם קטגוריה</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div class="p-4">
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">שם הקטגוריה החדש</label>
+          <input id="rename-category-input" type="text" placeholder="הקלד שם קטגוריה..."
+            onkeydown="if(event.key==='Enter') saveCategoryRename()"
+            class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-pastelBlue focus:outline-none" />
+        </div>
+        <div class="px-4 pb-4 flex items-center justify-end gap-2">
+          <button onclick="closeAllModals()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 border border-slate-200 bg-white">ביטול</button>
+          <button onclick="saveCategoryRename()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-pastelBlue text-white">שמור שם</button>
+        </div>
       </div>
     </div>
+
+    <!-- NEXT-LIST (MISSING) MODAL -->
+    <div id="modal-next-list" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-[80vh] bg-white rounded-3xl shadow-xl flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <h3 class="text-sm font-bold text-slate-800">ממתינים לרשימה הבאה</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div class="p-4 overflow-y-auto no-scrollbar space-y-2.5">
+          <p class="text-[11px] text-slate-500">פריטים שסומנו כ"חסר" יעברו אוטומטית לרשימה הבאה כשתסיים את הקנייה.</p>
+          <div id="next-list-items" class="space-y-2"></div>
+        </div>
+        <div id="next-list-footer" class="px-4 py-3 border-t border-slate-100 bg-slate-50/70 shrink-0">
+          <button onclick="clearAllMissingItems()" class="w-full py-2 rounded-xl text-xs font-semibold text-red-600 border border-red-200 bg-red-50 hover:bg-red-100 transition">נקה הכל</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW REGULAR LIST MODAL -->
+    <div id="modal-new-list" class="hidden fixed inset-0 bg-slate-900/40 z-40 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">יצירת רשימה חדשה</h3>
+          <button onclick="closeAllModals()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-base">×</button>
+        </div>
+        <div class="p-4">
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">שם הרשימה</label>
+          <input id="new-list-name-input" type="text" placeholder="הקלד שם לרשימה..."
+            onkeydown="if(event.key==='Enter') confirmNewRegularList()"
+            class="w-full px-3 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-pastelBlue focus:outline-none" />
+        </div>
+        <div class="px-4 pb-4">
+          <button onclick="confirmNewRegularList()" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-pastelBlue text-white hover:bg-sky-700 transition">צור רשימה</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <div id="toast-container" class="toast-container"></div>
-  <script src="./app.js?v=1.1.0"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
